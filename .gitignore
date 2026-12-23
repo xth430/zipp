@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+res/
+runs/
+*.pt
+*.pth
+*.npz
+*.jsonl
+*.7z
+/statue/
+/statue_zipp/
+/zipp_out/

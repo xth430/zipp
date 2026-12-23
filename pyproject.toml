@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zipp3d"
+version = "1.0.0"
+description = "ZIPP: Fast and Pixel-Precise Refinement of 3D Reconstructions"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+authors = [{name = "Tianhan Xu"}, {name = "Tatsuya Harada"}]
+# torch and Triton are pinned to the versions of the paper (CUDA 12.8, see README)
+dependencies = ["torch==2.7.1", "torchvision==0.22.1", "triton==3.3.1", "numpy>=1.26,<2", "scipy>=1.11", "pillow>=10.1",
+                "simplejpeg>=1.10", "opencv-python-headless>=4.8", "huggingface_hub>=0.34",
+                "einops", "safetensors"]      # used by the feed-forward models
+
+[project.scripts]
+zipp = "zipp3d.cli:main"
+zipp-view = "zipp3d.view:main"
+
+[tool.setuptools]
+packages = ["zipp3d"]

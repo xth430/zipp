@@ -1,0 +1,24 @@
+[submodule "third_party/vggt-omega"]
+	path = third_party/vggt-omega
+	url = https://github.com/facebookresearch/vggt-omega
+[submodule "third_party/vggt"]
+	path = third_party/vggt
+	url = https://github.com/facebookresearch/vggt
+[submodule "third_party/pi3"]
+	path = third_party/pi3
+	url = https://github.com/yyfz/Pi3
+[submodule "third_party/map-anything"]
+	path = third_party/map-anything
+	url = https://github.com/facebookresearch/map-anything
+[submodule "third_party/uniception"]
+	path = third_party/uniception
+	url = https://github.com/castacks/UniCeption
+[submodule "third_party/depth-anything-3"]
+	path = third_party/depth-anything-3
+	url = https://github.com/ByteDance-Seed/Depth-Anything-3
+[submodule "third_party/dvlt"]
+	path = third_party/dvlt
+	url = https://github.com/nv-tlabs/dvlt
+[submodule "third_party/zipmap"]
+	path = third_party/zipmap
+	url = https://github.com/Haian-Jin/ZipMap
