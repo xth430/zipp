@@ -4,7 +4,7 @@ ZIPP refines the output of any feed-forward model that predicts cameras and dept
 
 | `--ff-backend` | Install | Then `uv pip install` |
 |---|---|---|
-| `vggt-1b` | `git submodule update --init third_party/vggt && uv pip install --no-deps -e third_party/vggt` | |
+| `vggt-1b`, `vggt-1b-commercial` | `git submodule update --init third_party/vggt && uv pip install --no-deps -e third_party/vggt` | |
 | `pi3` | `git submodule update --init third_party/pi3 && uv pip install --no-deps -e third_party/pi3` | `plyfile==1.1.3` |
 | `mapanything` | `git submodule update --init third_party/map-anything third_party/uniception && uv pip install --no-deps -e third_party/map-anything -e third_party/uniception` | `jaxtyping==0.3.11 timm==1.0.31 hydra-core==1.3.2` |
 | `da3-giant`, `da3-large` | `git submodule update --init third_party/depth-anything-3 && uv pip install --no-deps -e third_party/depth-anything-3` | `addict==2.4.0 imageio==2.38.2 omegaconf==2.3.0` |
@@ -13,7 +13,7 @@ ZIPP refines the output of any feed-forward model that predicts cameras and dept
 
 `vggt-omega-416` is the checkpoint that VGGT-Ω's authors retrained for benchmarking (see [evaluation.md](evaluation.md)). It needs no further packages.
 
-Each backbone downloads its checkpoint, at a pinned commit, from the Hugging Face hub on first use. `--ff-ckpt` gives a local copy instead: the `.pt` file for the VGGT-Ω models and `zipmap`, the `.safetensors` file for `vggt-1b` and `pi3`, and the snapshot folder for the others. Leave `ZIPP_FF_CKPT` unset when switching backbones. MapAnything also loads the code of DINOv2 from GitHub through `torch.hub`. Most of these checkpoints allow only noncommercial use; see each project.
+Each backbone downloads its checkpoint, at a pinned commit, from the Hugging Face hub on first use. `--ff-ckpt` gives a local copy instead: the `.pt` file for the VGGT-Ω models and `zipmap`, the `.safetensors` file for `vggt-1b`, `vggt-1b-commercial` and `pi3`, and the snapshot folder for the others. Leave `ZIPP_FF_CKPT` unset when switching backbones. MapAnything also loads the code of DINOv2 from GitHub through `torch.hub`. Most of these checkpoints allow only noncommercial use; see each project. `vggt-1b-commercial` allows commercial use under the VGGT License: request access at [facebook/VGGT-1B-Commercial](https://huggingface.co/facebook/VGGT-1B-Commercial) and run `hf auth login`.
 
 ZIPP extracts its features at the same resolution for every model, the input layout of VGGT-Ω at 512 px.
 

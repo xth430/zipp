@@ -24,6 +24,7 @@ dev = 'cuda'
 
 # pinned checkpoints: Hugging Face repository -> commit
 REVISION = {'facebook/VGGT-1B': '860abec7937da0a4c03c41d3c269c366e82abdf9',
+            'facebook/VGGT-1B-Commercial': 'ebb29a532abe92960eeb6903a5530f16990ef4ab',
             'yyfz233/Pi3': 'ae722e7039287d0c8fde9f11f197f804f44b510c',
             'facebook/map-anything': 'a1d87e9086706fb9974f3be5a3e3a0ca5401c5aa',
             'depth-anything/DA3-GIANT-1.1': '72ee9f89ce4e50d704e9d55ee9c646ec8dc25a19',
@@ -79,6 +80,11 @@ class VGGT1B(Base):
             pr = m(x[None])
         ext, intr = self.dec(pr['pose_enc'].float(), x.shape[-2:])
         return ext[0], intr[0], pr['depth'][0, ..., 0]
+
+
+class VGGT1BCommercial(VGGT1B):
+    """the same network with the weights that Meta licenses for commercial use (gated)"""
+    repo = 'facebook/VGGT-1B-Commercial'
 
 
 # ------------------------------------------------------------------------------------------------ pi3
@@ -354,5 +360,5 @@ class ZipMap(VGGT1B):
         return load_and_preprocess_images
 
 
-FF.BACKENDS.update({'vggt-1b': VGGT1B, 'pi3': Pi3, 'mapanything': MapAnything, 'da3-giant': DA3, 'da3-large': DA3Large,
-                    'dvlt': DVLT, 'zipmap': ZipMap})
+FF.BACKENDS.update({'vggt-1b': VGGT1B, 'vggt-1b-commercial': VGGT1BCommercial, 'pi3': Pi3, 'mapanything': MapAnything,
+                    'da3-giant': DA3, 'da3-large': DA3Large, 'dvlt': DVLT, 'zipmap': ZipMap})

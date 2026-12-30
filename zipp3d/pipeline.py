@@ -19,6 +19,7 @@ Terms used in the code:
   tap          one sample of the 7 x 7 grid around a query (measure.py)
   ffo          the initialization (FF prediction or from_init): T (S,4,4) w2c, K (S,3,3), depth (S,Hf,Wf), frame px
   dl           the BA's log-depth correction of every query (eta in Eq. 5)"""
+import json
 import math
 import os
 from pickle import UnpicklingError
@@ -35,10 +36,26 @@ from .config import DEFAULT_FF, EXT, Config
 from .measure import Measurer
 
 dev = 'cuda'
-HF_REPO = 'tianhanxu/zipp'      # the Hugging Face repository of the checkpoint zipp.pt
+HF_REPO = 'tianhanxu/zipp'      # the Hugging Face repository of the default checkpoint
 CHUNK_ADDR = 2_000_000      # observations projected per chunk (memory only)
 MIN_DEPTH = 1e-4    # floor of the initial query depths (scene units)
 MIN_OBS = 30        # a round with fewer kept measurements cannot constrain the cameras: stop with an error
+
+
+def download_checkpoint(repo):
+    """the ZIPP checkpoint of a Hugging Face repository; its config.json names the file"""
+    from huggingface_hub import hf_hub_download
+    from huggingface_hub.errors import EntryNotFoundError
+    try:
+        try:
+            with open(hf_hub_download(repo, 'config.json')) as f:
+                file = json.load(f)['checkpoint']
+        except EntryNotFoundError:          # no config.json, or offline with only the checkpoint in the cache
+            file = 'zipp.pt'
+        return hf_hub_download(repo, file)
+    except Exception as e:
+        raise FileNotFoundError(f'ZIPP checkpoint {repo}: no such local file, and the download from '
+                                f'https://huggingface.co/{repo} failed ({type(e).__name__})') from e
 
 
 def bilinear_depth_all(depth, qv, uv):
@@ -64,7 +81,8 @@ class ZIPP:
         """Load the ZIPP network (the feed-forward model is loaded on first use).
 
         Args:
-            ckpt: the ZIPP checkpoint (zipp.pt); None: the file in env ZIPP_CKPT, else the Hugging Face hub.
+            ckpt: the ZIPP checkpoint, a local file or a Hugging Face repository such as 'tianhanxu/zipp-commercial';
+                None: env ZIPP_CKPT, else 'tianhanxu/zipp'.
             config: a Config; None uses the defaults.
             ff_ckpt: the feed-forward model's checkpoint; None: the file in env ZIPP_FF_CKPT, else the Hugging Face
                 hub (VGGT-Omega: the official vggt_omega_1b_512.pt).
@@ -73,16 +91,11 @@ class ZIPP:
             raise OSError('ZIPP needs an NVIDIA GPU, and PyTorch does not find one: check that nvidia-smi lists it, with '
                           'driver version 570 or newer')
         full_precision()
-        ckpt = ckpt or os.environ.get('ZIPP_CKPT')
-        if ckpt and not os.path.isfile(ckpt):
-            raise FileNotFoundError(f'ZIPP checkpoint not found: {ckpt}')
-        if not ckpt:
-            from huggingface_hub import hf_hub_download
-            try:
-                ckpt = hf_hub_download(HF_REPO, 'zipp.pt')
-            except Exception as e:
-                raise FileNotFoundError(f'could not download zipp.pt from https://huggingface.co/{HF_REPO} '
-                                        f'({type(e).__name__}); give a local file with --ckpt / ZIPP_CKPT') from e
+        ckpt = str(ckpt or os.environ.get('ZIPP_CKPT') or HF_REPO)
+        if not os.path.isfile(ckpt):
+            if ckpt.endswith('.pt') or ckpt.count('/') != 1:
+                raise FileNotFoundError(f'ZIPP checkpoint not found: {ckpt}')
+            ckpt = download_checkpoint(ckpt)
         self.cfg = config or Config()
         runtime.seed_everything(self.cfg.seed)
         memory.set_budget(self.cfg.gpu_mem_gb)
@@ -494,8 +507,10 @@ def refine(images, init=None, *, ff_backend=DEFAULT_FF, camera=None, single_came
         K_gt: (N,3,3) known intrinsics in original pixels (OpenCV convention), held fixed.
         timestamps, frame_period: video frames of a rolling-shutter camera, whose readout time is then fitted: the time of
             each image and the duration of one video frame (default: the median step of the timestamps), in seconds.
-        ckpt, ff_ckpt: local checkpoints of ZIPP and of the feed-forward model (default: the files in env ZIPP_CKPT and
-            ZIPP_FF_CKPT, else the Hugging Face hub).
+        ckpt: the ZIPP checkpoint, a local file or a Hugging Face repository such as 'tianhanxu/zipp-commercial' (default:
+            env ZIPP_CKPT, else 'tianhanxu/zipp').
+        ff_ckpt: a local checkpoint of the feed-forward model (default: the file in env ZIPP_FF_CKPT, else the Hugging
+            Face hub).
         settings: any field of zipp3d.Config, e.g. hr=True (the finest levels at 2x resolution, for a long side of at
             least 1024 (square) to 1376 px (16:9): more precise, slower) or gpu_mem_gb=16.
     Returns:

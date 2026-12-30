@@ -68,6 +68,8 @@ VGGT needs no sign-up. Install it and add `--ff-backend vggt-1b` to the `zipp` c
 ```bash
 git submodule update --init third_party/vggt && uv pip install --no-deps -e third_party/vggt
 ```
+
+For commercial use, see [ZIPP-Commercial](https://huggingface.co/tianhanxu/zipp-commercial).
 </details>
 
 ## Quick start

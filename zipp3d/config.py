@@ -40,7 +40,8 @@ def add_args(ap):
                          '(square) to 1376 px (16:9) (more precise, slower)')
     ap = ap.add_argument_group('advanced')
     ap.add_argument('--ckpt', default=os.environ.get('ZIPP_CKPT'),
-                    help='ZIPP checkpoint zipp.pt (env ZIPP_CKPT; default: Hugging Face hub)')
+                    help='ZIPP checkpoint: a local file or a Hugging Face repository, e.g. tianhanxu/zipp-commercial '
+                         '(env ZIPP_CKPT; default: tianhanxu/zipp)')
     ap.add_argument('--ff-ckpt', default=os.environ.get('ZIPP_FF_CKPT'),
                     help='checkpoint of the feed-forward model (env ZIPP_FF_CKPT; default: Hugging Face hub)')
     ap.add_argument('--ff-chunk', type=int, default=Config.ff_chunk,
