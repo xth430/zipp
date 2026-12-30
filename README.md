@@ -20,6 +20,10 @@ ZIPP refines a feed-forward 3D reconstruction to pixel precision, in less time t
 
 It takes a folder of images, optionally with an existing reconstruction, and writes refined cameras and sparse points as a COLMAP model, which 3D Gaussian splatting code reads directly.
 
+## Updates
+
+- [Dec 30, 2026] We release [ZIPP-Commercial](https://huggingface.co/tianhanxu/zipp-commercial), a checkpoint for commercial use. See [License](#license).
+
 ## Installation
 
 You need:
@@ -216,6 +220,8 @@ ff.py          the feed-forward model that predicts the initial reconstruction
 ## License
 
 The code is released under the [MIT license](LICENSE). The checkpoint `zipp.pt` is released under CC BY-NC 4.0. VGGT-Ω, the default feed-forward model, is licensed for noncommercial research only. [THIRD_PARTY.md](THIRD_PARTY.md) lists all third-party models and data.
+
+[ZIPP-Commercial](https://huggingface.co/tianhanxu/zipp-commercial) is an MIT-licensed checkpoint for commercial use. Pair it with a feed-forward model that also allows commercial use, such as [VGGT-1B-Commercial](https://huggingface.co/facebook/VGGT-1B-Commercial). See the ZIPP-Commercial page for commands and results.
 
 ## Acknowledgements
 
